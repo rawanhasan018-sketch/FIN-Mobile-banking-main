@@ -1,0 +1,74 @@
+{{template "app" .}}
+{{define "title"}}Cash Out{{end}}
+{{define "content"}}
+<div class="page-header">
+  <h1 class="page-title">Cash Out</h1>
+  <p class="page-sub">Withdraw cash via a bKash agent near you</p>
+</div>
+
+<div class="form-card">
+  <div class="form-card-icon" style="background:linear-gradient(135deg,#ff9800,#e65100)">🏧</div>
+
+  <div id="error-box" class="error-box hidden"></div>
+  <div id="success-box" class="success-box hidden"></div>
+
+  <div class="form-group">
+    <label>Agent Number</label>
+    <div class="input-wrap">
+      <span class="input-prefix">+880</span>
+      <input type="tel" id="agent_phone" placeholder="Agent's number">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Amount (৳)</label>
+    <input type="number" id="amount" placeholder="Minimum ৳10" min="10" oninput="calcFee()">
+    <div class="fee-info" id="fee-info"></div>
+  </div>
+
+  <div class="form-group">
+    <label>Your PIN</label>
+    <input type="password" id="pin" placeholder="•••••" maxlength="5" inputmode="numeric">
+  </div>
+
+  <button class="btn-primary" onclick="doCashOut()">
+    <span>Cash Out</span><span class="btn-arrow">→</span>
+  </button>
+</div>
+
+<div class="info-card">
+  <div class="info-title">Cash Out Fees</div>
+  <div class="info-row"><span>Fee rate</span><span>1.80%</span></div>
+  <div class="info-row"><span>Agent commission</span><span>1.08% (60% of fee)</span></div>
+  <div class="info-row"><span>Per transaction max</span><span>৳25,000</span></div>
+</div>
+
+<script>
+function calcFee() {
+  const amount = parseFloat(document.getElementById('amount').value) || 0;
+  const fee = amount * 0.018;
+  const info = document.getElementById('fee-info');
+  if (amount >= 10) {
+    info.innerHTML = `Fee: <strong>৳${fee.toFixed(2)}</strong> · Total deducted: <strong>৳${(amount+fee).toFixed(2)}</strong>`;
+    info.style.display = 'block';
+  } else info.style.display = 'none';
+}
+
+async function doCashOut() {
+  const agent_phone = document.getElementById('agent_phone').value.trim();
+  const amount = parseFloat(document.getElementById('amount').value);
+  const pin = document.getElementById('pin').value;
+  clearMessages();
+  if (!agent_phone || !amount || !pin) return showError('All fields required');
+  try {
+    const res = await apiFetch('/api/cash-out', 'POST', { agent_phone, amount, pin });
+    showSuccess(`✓ ৳${res.amount.toFixed(2)} cashed out! Ref: ${res.reference}`);
+    document.getElementById('amount').value=''; document.getElementById('pin').value='';
+  } catch(e) { showError(e.message); }
+}
+
+function showError(msg){const b=document.getElementById('error-box');b.textContent=msg;b.classList.remove('hidden');document.getElementById('success-box').classList.add('hidden');}
+function showSuccess(msg){const b=document.getElementById('success-box');b.textContent=msg;b.classList.remove('hidden');document.getElementById('error-box').classList.add('hidden');}
+function clearMessages(){document.getElementById('error-box').classList.add('hidden');document.getElementById('success-box').classList.add('hidden');}
+</script>
+{{end}}

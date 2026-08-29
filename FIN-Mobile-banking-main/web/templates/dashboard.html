@@ -1,0 +1,92 @@
+{{template "app" .}}
+
+{{define "title"}}Dashboard{{end}}
+
+{{define "content"}}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Good <span id="greeting-word"></span>, {{.User.Name}} 👋</h1>
+    <p class="page-sub">Here's your financial overview</p>
+  </div>
+</div>
+
+<!-- Balance Card -->
+<div class="balance-card">
+  <div class="balance-bg-orb"></div>
+  <div class="balance-label">Available Balance</div>
+  <div class="balance-amount" id="live-balance">{{formatMoney .User.Balance}}</div>
+  <div class="balance-phone">{{.User.Phone}}</div>
+  <div class="balance-actions">
+    <a href="/add-money" class="bal-btn">+ Add Money</a>
+    <button class="bal-btn bal-btn-outline" onclick="refreshBalance()">↻ Refresh</button>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="section-title">Quick Actions</div>
+<div class="quick-actions">
+  <a href="/send-money" class="qa-card">
+    <div class="qa-icon" style="background: linear-gradient(135deg,#e91e8c,#c2185b)">↗</div>
+    <div class="qa-label">Send Money</div>
+  </a>
+  <a href="/add-money" class="qa-card">
+    <div class="qa-icon" style="background: linear-gradient(135deg,#4caf50,#2e7d32)">↙</div>
+    <div class="qa-label">Add Money</div>
+  </a>
+  <a href="/cash-out" class="qa-card">
+    <div class="qa-icon" style="background: linear-gradient(135deg,#ff9800,#e65100)">🏧</div>
+    <div class="qa-label">Cash Out</div>
+  </a>
+  <a href="/recharge" class="qa-card">
+    <div class="qa-icon" style="background: linear-gradient(135deg,#9c27b0,#6a1b9a)">📱</div>
+    <div class="qa-label">Recharge</div>
+  </a>
+</div>
+
+<!-- Recent Transactions -->
+<div class="section-header">
+  <div class="section-title">Recent Transactions</div>
+  <a href="/history" class="see-all">View all →</a>
+</div>
+
+<div class="tx-list">
+  {{if .Transactions}}
+    {{range .Transactions}}
+    <div class="tx-item">
+      <div class="tx-icon tx-{{.Type}}">{{txIcon .Type}}</div>
+      <div class="tx-info">
+        <div class="tx-title">
+          {{if eq .Type "send_money"}}Sent to {{.ToName}}
+          {{else if eq .Type "add_money"}}Added to wallet
+          {{else if eq .Type "cash_out"}}Cash out via {{.ToName}}
+          {{else if eq .Type "recharge"}}Recharge {{.Note}}
+          {{else}}Transaction{{end}}
+        </div>
+        <div class="tx-date">{{formatDate .CreatedAt}} · {{.Reference}}</div>
+      </div>
+      <div class="tx-amount tx-{{txColor .Type}}">
+        {{if eq .Type "add_money"}}+{{else}}-{{end}}{{formatMoney .Amount}}
+        {{if gt .Fee 0.0}}<span class="tx-fee">fee: {{formatMoney .Fee}}</span>{{end}}
+      </div>
+    </div>
+    {{end}}
+  {{else}}
+    <div class="empty-state">
+      <div class="empty-icon">💳</div>
+      <div class="empty-title">No transactions yet</div>
+      <div class="empty-sub">Send money or add funds to get started</div>
+    </div>
+  {{end}}
+</div>
+
+<script>
+async function refreshBalance() {
+  try {
+    const res = await apiFetch('/api/balance', 'GET');
+    document.getElementById('live-balance').textContent = '৳' + res.balance.toFixed(2);
+    showToast('Balance updated', 'success');
+  } catch(e) {}
+}
+</script>
+{{end}}
+<script>document.getElementById('greeting-word').textContent = greeting();</script>

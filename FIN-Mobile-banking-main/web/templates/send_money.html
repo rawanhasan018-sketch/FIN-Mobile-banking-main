@@ -1,0 +1,113 @@
+{{template "app" .}}
+{{define "title"}}Send Money{{end}}
+{{define "content"}}
+<div class="page-header">
+  <h1 class="page-title">Send Money</h1>
+  <p class="page-sub">Transfer funds instantly to any bKash number</p>
+</div>
+
+<div class="form-card">
+  <div class="form-card-icon" style="background:linear-gradient(135deg,#e91e8c,#c2185b)">↗</div>
+
+  <div id="error-box" class="error-box hidden"></div>
+  <div id="success-box" class="success-box hidden"></div>
+
+  <div class="form-group">
+    <label>Recipient Number</label>
+    <div class="input-wrap">
+      <span class="input-prefix">+880</span>
+      <input type="tel" id="to_phone" placeholder="01XXXXXXXXX" oninput="lookupUser(this.value)">
+    </div>
+    <div id="recipient-preview" class="recipient-preview hidden"></div>
+  </div>
+
+  <div class="form-group">
+    <label>Amount (৳)</label>
+    <input type="number" id="amount" placeholder="Minimum ৳10" min="10" oninput="calcFee()">
+    <div class="fee-info" id="fee-info"></div>
+  </div>
+
+  <div class="form-group">
+    <label>Note <span class="optional">(optional)</span></label>
+    <input type="text" id="note" placeholder="e.g. Lunch money">
+  </div>
+
+  <div class="form-group">
+    <label>Your PIN</label>
+    <input type="password" id="pin" placeholder="•••••" maxlength="5" inputmode="numeric">
+  </div>
+
+  <button class="btn-primary" onclick="doSend()">
+    <span>Send Money</span><span class="btn-arrow">→</span>
+  </button>
+</div>
+
+<div class="info-card">
+  <div class="info-title">Fee Structure</div>
+  <div class="info-row"><span>Amount up to ৳25,000</span><span>1.85% (min ৳5)</span></div>
+  <div class="info-row"><span>Daily limit</span><span>৳25,000</span></div>
+  <div class="info-row"><span>Per transaction</span><span>Min ৳10</span></div>
+</div>
+
+<script>
+let lookupTimer;
+async function lookupUser(phone) {
+  clearTimeout(lookupTimer);
+  const prev = document.getElementById('recipient-preview');
+  if (phone.length < 11) { prev.classList.add('hidden'); return; }
+  lookupTimer = setTimeout(async () => {
+    // Just show phone as preview - real lookup would need API
+    prev.innerHTML = `<span class="preview-icon">👤</span> Sending to <strong>${phone}</strong>`;
+    prev.classList.remove('hidden');
+  }, 500);
+}
+
+function calcFee() {
+  const amount = parseFloat(document.getElementById('amount').value) || 0;
+  const fee = Math.max(amount * 0.0185, 5);
+  const info = document.getElementById('fee-info');
+  if (amount >= 10) {
+    info.innerHTML = `Fee: <strong>৳${fee.toFixed(2)}</strong> · Total deducted: <strong>৳${(amount + fee).toFixed(2)}</strong>`;
+    info.style.display = 'block';
+  } else {
+    info.style.display = 'none';
+  }
+}
+
+async function doSend() {
+  const to_phone = document.getElementById('to_phone').value.trim();
+  const amount = parseFloat(document.getElementById('amount').value);
+  const note = document.getElementById('note').value;
+  const pin = document.getElementById('pin').value;
+
+  clearMessages();
+  if (!to_phone || !amount || !pin) return showError('All fields required');
+
+  try {
+    const res = await apiFetch('/api/send-money', 'POST', { to_phone, amount, note, pin });
+    showSuccess(`✓ Sent ৳${res.amount.toFixed(2)} to ${res.to}! Ref: ${res.reference}`);
+    document.getElementById('to_phone').value = '';
+    document.getElementById('amount').value = '';
+    document.getElementById('pin').value = '';
+    document.getElementById('note').value = '';
+    document.getElementById('fee-info').style.display = 'none';
+    document.getElementById('recipient-preview').classList.add('hidden');
+  } catch(e) { showError(e.message); }
+}
+
+function showError(msg) {
+  const b = document.getElementById('error-box');
+  b.textContent = msg; b.classList.remove('hidden');
+  document.getElementById('success-box').classList.add('hidden');
+}
+function showSuccess(msg) {
+  const b = document.getElementById('success-box');
+  b.textContent = msg; b.classList.remove('hidden');
+  document.getElementById('error-box').classList.add('hidden');
+}
+function clearMessages() {
+  document.getElementById('error-box').classList.add('hidden');
+  document.getElementById('success-box').classList.add('hidden');
+}
+</script>
+{{end}}

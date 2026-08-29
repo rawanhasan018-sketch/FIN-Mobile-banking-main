@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bKash — Register</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-body">
+
+<div class="ambient-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+</div>
+
+<div class="auth-container">
+  <div class="auth-left">
+    <div class="auth-brand">
+      <span class="logo-icon">৳</span>
+      <span class="logo-text">bKash</span>
+    </div>
+    <h1 class="auth-headline">Join 50 million<br><em>smart Bangladeshis.</em></h1>
+    <p class="auth-sub">Get your free digital wallet. Send money, pay bills, recharge anytime.</p>
+    <div class="feature-list">
+      <div class="feature">✓ Free to register</div>
+      <div class="feature">✓ ৳500 welcome bonus (demo)</div>
+      <div class="feature">✓ Bank-grade security</div>
+      <div class="feature">✓ Instant transfers</div>
+    </div>
+  </div>
+
+  <div class="auth-card">
+    <h2 class="card-title">Create account</h2>
+    <p class="card-sub">Start with ৳500 demo balance</p>
+
+    <div id="error-box" class="error-box hidden"></div>
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="name" placeholder="Your full name" autocomplete="name">
+    </div>
+
+    <div class="form-group">
+      <label>Mobile Number</label>
+      <div class="input-wrap">
+        <span class="input-prefix">+880</span>
+        <input type="tel" id="phone" placeholder="01XXXXXXXXX">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Email <span class="optional">(optional)</span></label>
+      <input type="email" id="email" placeholder="you@email.com">
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Min 6 characters">
+    </div>
+
+    <div class="form-group">
+      <label>5-digit PIN <span class="hint">Used to authorize transactions</span></label>
+      <input type="password" id="pin" placeholder="•••••" maxlength="5" inputmode="numeric">
+    </div>
+
+    <button class="btn-primary" id="reg-btn" onclick="doRegister()">
+      <span>Create Account</span>
+      <span class="btn-arrow">→</span>
+    </button>
+
+    <div class="auth-divider"><span>Already have an account?</span></div>
+    <a href="/login" class="btn-secondary">Sign In</a>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="/static/js/app.js"></script>
+<script>
+async function doRegister() {
+  const btn = document.getElementById('reg-btn');
+  const name = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const pin = document.getElementById('pin').value;
+
+  if (!name || !phone || !password || !pin) return showError('All required fields must be filled');
+  if (pin.length !== 5) return showError('PIN must be exactly 5 digits');
+  if (password.length < 6) return showError('Password must be at least 6 characters');
+
+  btn.classList.add('loading');
+  try {
+    await apiFetch('/api/auth/register', 'POST', { name, phone, email, password, pin });
+    showToast('Account created! Signing you in...', 'success');
+    await apiFetch('/api/auth/login', 'POST', { phone, password });
+    window.location.href = '/dashboard';
+  } catch(e) {
+    showError(e.message);
+  } finally {
+    btn.classList.remove('loading');
+  }
+}
+
+function showError(msg) {
+  const box = document.getElementById('error-box');
+  box.textContent = msg;
+  box.classList.remove('hidden');
+}
+</script>
+</body>
+</html>

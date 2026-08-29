@@ -1,0 +1,55 @@
+{{template "app" .}}
+{{define "title"}}Profile{{end}}
+{{define "content"}}
+<div class="page-header">
+  <h1 class="page-title">Profile</h1>
+  <p class="page-sub">Your account information</p>
+</div>
+
+<div class="profile-card">
+  <div class="profile-avatar">{{slice .User.Name 0 1}}</div>
+  <div class="profile-name">{{.User.Name}}</div>
+  <div class="profile-phone">{{.User.Phone}}</div>
+  {{if .User.IsAgent}}<div class="agent-badge">🏪 Agent Account</div>{{end}}
+</div>
+
+<div class="info-section">
+  <div class="info-section-title">Account Details</div>
+  <div class="info-row-box">
+    <span class="info-label">Full Name</span>
+    <span class="info-value">{{.User.Name}}</span>
+  </div>
+  <div class="info-row-box">
+    <span class="info-label">Mobile</span>
+    <span class="info-value">{{.User.Phone}}</span>
+  </div>
+  {{if .User.Email}}
+  <div class="info-row-box">
+    <span class="info-label">Email</span>
+    <span class="info-value">{{.User.Email}}</span>
+  </div>
+  {{end}}
+  <div class="info-row-box">
+    <span class="info-label">Member since</span>
+    <span class="info-value">{{formatDate .User.CreatedAt}}</span>
+  </div>
+  <div class="info-row-box">
+    <span class="info-label">Account type</span>
+    <span class="info-value">{{if .User.IsAgent}}Agent{{else}}Personal{{end}}</span>
+  </div>
+</div>
+
+<div class="info-section">
+  <div class="info-section-title">Security</div>
+  <div class="info-row-box">
+    <span class="info-label">Password</span>
+    <span class="info-value">••••••••</span>
+  </div>
+  <div class="info-row-box">
+    <span class="info-label">bKash PIN</span>
+    <span class="info-value">•••••</span>
+  </div>
+</div>
+
+<a href="/logout" class="btn-danger">Sign Out</a>
+{{end}}

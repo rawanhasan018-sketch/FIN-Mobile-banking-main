@@ -1,0 +1,64 @@
+{{template "app" .}}
+{{define "title"}}Transaction History{{end}}
+{{define "content"}}
+<div class="page-header">
+  <h1 class="page-title">Transaction History</h1>
+  <p class="page-sub">All your recent activity</p>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="filterTx('all', this)">All</button>
+  <button class="filter-btn" onclick="filterTx('send_money', this)">Sent</button>
+  <button class="filter-btn" onclick="filterTx('add_money', this)">Added</button>
+  <button class="filter-btn" onclick="filterTx('cash_out', this)">Cash Out</button>
+  <button class="filter-btn" onclick="filterTx('recharge', this)">Recharge</button>
+</div>
+
+<div class="tx-list" id="tx-list">
+  {{if .Transactions}}
+    {{range .Transactions}}
+    <div class="tx-item" data-type="{{.Type}}">
+      <div class="tx-icon tx-{{.Type}}">{{txIcon .Type}}</div>
+      <div class="tx-info">
+        <div class="tx-title">
+          {{if eq .Type "send_money"}}Sent to {{.ToName}}
+          {{else if eq .Type "add_money"}}Added to wallet
+          {{else if eq .Type "cash_out"}}Cash out via {{.ToName}}
+          {{else if eq .Type "recharge"}}Recharge {{.Note}}
+          {{else}}Transaction{{end}}
+        </div>
+        <div class="tx-ref">{{.Reference}}</div>
+        <div class="tx-date">{{formatDate .CreatedAt}}</div>
+      </div>
+      <div class="tx-right">
+        <div class="tx-amount tx-{{txColor .Type}}">
+          {{if eq .Type "add_money"}}+{{else}}-{{end}}৳{{printf "%.2f" .Amount}}
+        </div>
+        {{if gt .Fee 0.0}}<div class="tx-fee">+৳{{printf "%.2f" .Fee}} fee</div>{{end}}
+        <div class="tx-badge">{{.Status}}</div>
+      </div>
+    </div>
+    {{end}}
+  {{else}}
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <div class="empty-title">No transactions found</div>
+      <div class="empty-sub">Your transactions will appear here</div>
+    </div>
+  {{end}}
+</div>
+
+<script>
+function filterTx(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.tx-item').forEach(item => {
+    if (type === 'all' || item.dataset.type === type) {
+      item.style.display = '';
+    } else {
+      item.style.display = 'none';
+    }
+  });
+}
+</script>
+{{end}}

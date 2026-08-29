@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bKash — Login</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-body">
+
+<div class="ambient-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+</div>
+
+<div class="auth-container">
+  <div class="auth-left">
+    <div class="auth-brand">
+      <span class="logo-icon">৳</span>
+      <span class="logo-text">bKash</span>
+    </div>
+    <h1 class="auth-headline">Your money,<br><em>always with you.</em></h1>
+    <p class="auth-sub">Send, receive, recharge — the fastest digital wallet in Bangladesh.</p>
+
+    <div class="auth-stats">
+      <div class="stat">
+        <div class="stat-num">50M+</div>
+        <div class="stat-label">Users</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">৳2B+</div>
+        <div class="stat-label">Transacted daily</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">99.9%</div>
+        <div class="stat-label">Uptime</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-card">
+    <h2 class="card-title">Welcome back</h2>
+    <p class="card-sub">Sign in to your account</p>
+
+    <div id="error-box" class="error-box hidden"></div>
+
+    <div class="form-group">
+      <label>Mobile Number</label>
+      <div class="input-wrap">
+        <span class="input-prefix">+880</span>
+        <input type="tel" id="phone" placeholder="01XXXXXXXXX" autocomplete="tel">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-wrap">
+        <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+        <button class="input-toggle" onclick="togglePw(this)">👁</button>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="login-btn" onclick="doLogin()">
+      <span>Sign In</span>
+      <span class="btn-arrow">→</span>
+    </button>
+
+    <div class="auth-divider"><span>New to bKash?</span></div>
+    <a href="/register" class="btn-secondary">Create Account</a>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="/static/js/app.js"></script>
+<script>
+async function doLogin() {
+  const btn = document.getElementById('login-btn');
+  const phone = document.getElementById('phone').value.trim();
+  const password = document.getElementById('password').value;
+  if (!phone || !password) return showToast('Please fill all fields', 'error');
+
+  btn.classList.add('loading');
+  try {
+    const res = await apiFetch('/api/auth/login', 'POST', { phone, password });
+    if (res.redirect) window.location.href = res.redirect;
+  } catch(e) {
+    showError(e.message);
+  } finally {
+    btn.classList.remove('loading');
+  }
+}
+
+function showError(msg) {
+  const box = document.getElementById('error-box');
+  box.textContent = msg;
+  box.classList.remove('hidden');
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+{{template "app" .}}
+{{define "title"}}Add Money{{end}}
+{{define "content"}}
+<div class="page-header">
+  <h1 class="page-title">Add Money</h1>
+  <p class="page-sub">Top up your bKash wallet from bank or card</p>
+</div>
+
+<div class="form-card">
+  <div class="form-card-icon" style="background:linear-gradient(135deg,#4caf50,#2e7d32)">↙</div>
+
+  <div id="error-box" class="error-box hidden"></div>
+  <div id="success-box" class="success-box hidden"></div>
+
+  <div class="quick-amounts">
+    <button class="qa-amount" onclick="setAmount(100)">৳100</button>
+    <button class="qa-amount" onclick="setAmount(500)">৳500</button>
+    <button class="qa-amount" onclick="setAmount(1000)">৳1,000</button>
+    <button class="qa-amount" onclick="setAmount(5000)">৳5,000</button>
+  </div>
+
+  <div class="form-group">
+    <label>Amount (৳)</label>
+    <input type="number" id="amount" placeholder="Enter amount" min="10">
+  </div>
+
+  <div class="form-group">
+    <label>Source</label>
+    <select id="source" class="select-input">
+      <option>Dutch Bangla Bank (DBBL)</option>
+      <option>BRAC Bank</option>
+      <option>Islami Bank</option>
+      <option>City Bank</option>
+      <option>Visa / Mastercard</option>
+    </select>
+  </div>
+
+  <button class="btn-primary" onclick="doAddMoney()">
+    <span>Add Money</span><span class="btn-arrow">→</span>
+  </button>
+</div>
+
+<div class="info-card">
+  <div class="info-title">Add Money Info</div>
+  <div class="info-row"><span>Fee</span><span>Free</span></div>
+  <div class="info-row"><span>Max per transaction</span><span>৳30,000</span></div>
+  <div class="info-row"><span>Daily limit</span><span>৳100,000</span></div>
+</div>
+
+<script>
+function setAmount(n) { document.getElementById('amount').value = n; }
+
+async function doAddMoney() {
+  const amount = parseFloat(document.getElementById('amount').value);
+  clearMessages();
+  if (!amount || amount < 10) return showError('Minimum amount is ৳10');
+  try {
+    const res = await apiFetch('/api/add-money', 'POST', { amount });
+    showSuccess(`✓ ৳${res.amount.toFixed(2)} added! Ref: ${res.reference}`);
+    document.getElementById('amount').value = '';
+  } catch(e) { showError(e.message); }
+}
+
+function showError(msg) {
+  const b = document.getElementById('error-box');
+  b.textContent = msg; b.classList.remove('hidden');
+  document.getElementById('success-box').classList.add('hidden');
+}
+function showSuccess(msg) {
+  const b = document.getElementById('success-box');
+  b.textContent = msg; b.classList.remove('hidden');
+  document.getElementById('error-box').classList.add('hidden');
+}
+function clearMessages() {
+  document.getElementById('error-box').classList.add('hidden');
+  document.getElementById('success-box').classList.add('hidden');
+}
+</script>
+{{end}}

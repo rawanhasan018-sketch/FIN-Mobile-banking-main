@@ -1,0 +1,76 @@
+{{template "app" .}}
+{{define "title"}}Mobile Recharge{{end}}
+{{define "content"}}
+<div class="page-header">
+  <h1 class="page-title">Mobile Recharge</h1>
+  <p class="page-sub">Recharge any number instantly</p>
+</div>
+
+<div class="form-card">
+  <div class="form-card-icon" style="background:linear-gradient(135deg,#9c27b0,#6a1b9a)">📱</div>
+
+  <div id="error-box" class="error-box hidden"></div>
+  <div id="success-box" class="success-box hidden"></div>
+
+  <div class="operator-grid">
+    <button class="op-btn active" onclick="selectOp(this,'Grameenphone')">GP</button>
+    <button class="op-btn" onclick="selectOp(this,'Robi')">Robi</button>
+    <button class="op-btn" onclick="selectOp(this,'Banglalink')">BL</button>
+    <button class="op-btn" onclick="selectOp(this,'Teletalk')">TT</button>
+    <button class="op-btn" onclick="selectOp(this,'Airtel')">AT</button>
+  </div>
+
+  <div class="form-group">
+    <label>Mobile Number</label>
+    <input type="tel" id="number" placeholder="01XXXXXXXXX">
+  </div>
+
+  <div class="quick-amounts">
+    <button class="qa-amount" onclick="setAmount(20)">৳20</button>
+    <button class="qa-amount" onclick="setAmount(50)">৳50</button>
+    <button class="qa-amount" onclick="setAmount(100)">৳100</button>
+    <button class="qa-amount" onclick="setAmount(200)">৳200</button>
+  </div>
+
+  <div class="form-group">
+    <label>Amount (৳)</label>
+    <input type="number" id="amount" placeholder="Minimum ৳10" min="10">
+  </div>
+
+  <div class="form-group">
+    <label>Your PIN</label>
+    <input type="password" id="pin" placeholder="•••••" maxlength="5" inputmode="numeric">
+  </div>
+
+  <button class="btn-primary" onclick="doRecharge()">
+    <span>Recharge</span><span class="btn-arrow">→</span>
+  </button>
+</div>
+
+<script>
+let selectedOp = 'Grameenphone';
+function selectOp(btn, op) {
+  document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedOp = op;
+}
+function setAmount(n) { document.getElementById('amount').value = n; }
+
+async function doRecharge() {
+  const number = document.getElementById('number').value.trim();
+  const amount = parseFloat(document.getElementById('amount').value);
+  const pin = document.getElementById('pin').value;
+  clearMessages();
+  if (!number || !amount || !pin) return showError('All fields required');
+  try {
+    const res = await apiFetch('/api/recharge', 'POST', { number, amount, pin });
+    showSuccess(res.message + ' Ref: ' + res.reference);
+    document.getElementById('amount').value=''; document.getElementById('pin').value='';
+  } catch(e) { showError(e.message); }
+}
+
+function showError(msg){const b=document.getElementById('error-box');b.textContent=msg;b.classList.remove('hidden');document.getElementById('success-box').classList.add('hidden');}
+function showSuccess(msg){const b=document.getElementById('success-box');b.textContent=msg;b.classList.remove('hidden');document.getElementById('error-box').classList.add('hidden');}
+function clearMessages(){document.getElementById('error-box').classList.add('hidden');document.getElementById('success-box').classList.add('hidden');}
+</script>
+{{end}}

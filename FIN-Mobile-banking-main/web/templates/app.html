@@ -1,0 +1,88 @@
+{{define "app"}}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bKash — {{block "title" .}}{{end}}</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="app-body">
+
+<div class="ambient-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">৳</span>
+    <span class="logo-text">bKash</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="/dashboard" class="nav-item {{if eq .Active "dashboard"}}active{{end}}">
+      <span class="nav-icon">⊞</span>
+      <span>Dashboard</span>
+    </a>
+    <a href="/send-money" class="nav-item {{if eq .Active "send"}}active{{end}}">
+      <span class="nav-icon">↗</span>
+      <span>Send Money</span>
+    </a>
+    <a href="/add-money" class="nav-item {{if eq .Active "add"}}active{{end}}">
+      <span class="nav-icon">↙</span>
+      <span>Add Money</span>
+    </a>
+    <a href="/cash-out" class="nav-item {{if eq .Active "cashout"}}active{{end}}">
+      <span class="nav-icon">🏧</span>
+      <span>Cash Out</span>
+    </a>
+    <a href="/recharge" class="nav-item {{if eq .Active "recharge"}}active{{end}}">
+      <span class="nav-icon">📱</span>
+      <span>Recharge</span>
+    </a>
+    <a href="/history" class="nav-item {{if eq .Active "history"}}active{{end}}">
+      <span class="nav-icon">☰</span>
+      <span>History</span>
+    </a>
+    <a href="/profile" class="nav-item {{if eq .Active "profile"}}active{{end}}">
+      <span class="nav-icon">◎</span>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    {{if .User}}
+    <div class="sidebar-user">
+      <div class="user-avatar">{{slice .User.Name 0 1}}</div>
+      <div class="user-info">
+        <div class="user-name">{{.User.Name}}</div>
+        <div class="user-phone">{{.User.Phone}}</div>
+      </div>
+    </div>
+    {{end}}
+    <a href="/logout" class="logout-btn">Sign out</a>
+  </div>
+</aside>
+
+<main class="main-content">
+  {{block "content" .}}{{end}}
+</main>
+
+<div id="toast-container"></div>
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Confirm</h3>
+      <button onclick="closeModal()" class="modal-close">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+{{block "scripts" .}}{{end}}
+</body>
+</html>
+{{end}}
